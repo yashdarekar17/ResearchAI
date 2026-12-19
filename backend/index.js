@@ -16,7 +16,17 @@ const { pool } = connectDB;
 const chatRoutes = require('./routes/chatRoutes');
 const authroutes = require('./routes/authRoutes')
 
-app.use(cors({ origin: 'http://localhost:3000 ,https://research-ai-wine.vercel.app/' }));
+const allowedOrigin =[
+  'http://localhost:3000 ' ,
+  'https://research-ai-wine.vercel.app'
+]
+app.use(cors({ 
+  origin: allowedOrigin,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+
+ }));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
