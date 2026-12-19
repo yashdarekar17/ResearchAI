@@ -14,8 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ResearchAI — AI Document Research Assistant",
-  description: "Upload your documents, ask questions, and turn information into insights.",
+  title: "ResearchAI",
+  description: "Upload documents, ask questions, and turn research into clear answers.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-white text-[#0D0D0D]">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

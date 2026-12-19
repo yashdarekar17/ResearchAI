@@ -57,24 +57,28 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
     return (
       <div
         onClick={() => router.push(`/workspace/${document.documentId}`)}
-        className="group flex items-center justify-between gap-4 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs transition-all hover:border-indigo-200 hover:shadow-xs cursor-pointer"
+        className="group flex items-center justify-between gap-4 rounded-2xl bg-[#F7F7F8] px-5 py-4 transition-colors hover:bg-[#EFEFEF] cursor-pointer"
       >
         <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <FileTypeIcon extension={document.fileType} className="w-5 h-5" />
           <div className="min-w-0 flex-1">
             <p
-              className="text-sm font-medium text-slate-900 break-words"
+              className="text-sm font-medium text-[#0D0D0D] break-words"
               title={document.fileName}
             >
               {document.fileName}
             </p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase text-slate-600">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#6E6E80]">
+              <span className="font-mono text-[11px] uppercase">
                 {document.fileType.replace(".", "")}
               </span>
               {document.fileSize !== undefined && (
-                <span>{formatFileSize(document.fileSize)}</span>
+                <>
+                  <span>·</span>
+                  <span>{formatFileSize(document.fileSize)}</span>
+                </>
               )}
+              <span>·</span>
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
                 {formattedDate}
@@ -87,7 +91,7 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
           <Link
             href={`/workspace/${document.documentId}`}
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            className="inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#0D0D0D] transition-colors group-hover:bg-[#0D0D0D] group-hover:text-white"
           >
             Open
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -104,25 +108,25 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
       whileHover={{ y: -2 }}
       transition={{ duration: 0.16 }}
       onClick={() => router.push(`/workspace/${document.documentId}`)}
-      className="group relative flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs transition-all hover:border-indigo-200 hover:shadow-sm cursor-pointer"
+      className="group relative flex flex-col justify-between rounded-2xl bg-[#F7F7F8] p-5 transition-colors hover:bg-[#EFEFEF] cursor-pointer"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <FileTypeIcon extension={document.fileType} className="w-5 h-5" />
           <div className="min-w-0">
             <h3
-              className="text-sm font-semibold leading-snug text-slate-900 line-clamp-2 break-words"
+              className="text-sm font-medium leading-snug text-[#0D0D0D] line-clamp-2 break-words"
               title={document.fileName}
             >
               {document.fileName}
             </h3>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold uppercase text-slate-600">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E6E80]">
+              <span className="font-mono uppercase">
                 {document.fileType.replace(".", "")}
               </span>
               {document.fileSize !== undefined && (
                 <>
-                  <span>•</span>
+                  <span>·</span>
                   <span>{formatFileSize(document.fileSize)}</span>
                 </>
               )}
@@ -139,7 +143,7 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
               e.stopPropagation();
               setMenuOpen((o) => !o);
             }}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1 text-[#6E6E80] transition-colors hover:bg-white hover:text-[#0D0D0D]"
           >
             <MoreVertical className="h-4 w-4" />
           </button>
@@ -147,24 +151,24 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
           {menuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+              className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-[#E5E5E5] bg-white p-1 shadow-lg"
             >
               <Link
                 href={`/workspace/${document.documentId}`}
-                className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0D0D0D] hover:bg-[#F7F7F8]"
               >
-                <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#6E6E80]" />
                 Open in Workspace
               </Link>
               <button
                 type="button"
                 onClick={handleCopyId}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0D0D0D] hover:bg-[#F7F7F8]"
               >
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-[#0D0D0D]" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 text-slate-400" />
+                  <Copy className="h-3.5 w-3.5 text-[#6E6E80]" />
                 )}
                 {copied ? "Copied ID" : "Copy Document ID"}
               </button>
@@ -173,15 +177,15 @@ export function DocumentCard({ document, viewMode = "grid" }: DocumentCardProps)
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+      <div className="mt-5 flex items-center justify-between pt-3 border-t border-[#E5E5E5]/70">
+        <span className="inline-flex items-center gap-1 text-[11px] text-[#6E6E80]">
           <Calendar className="h-3 w-3" />
           {formattedDate}
         </span>
         <Link
           href={`/workspace/${document.documentId}`}
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#0D0D0D]"
         >
           Open
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

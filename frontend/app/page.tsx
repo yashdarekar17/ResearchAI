@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Upload, Sparkles, FileCheck, Loader2, AlertCircle } from "lucide-react";
+import { ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import { DocumentRecord } from "@/types/document";
 import { getUserDocuments } from "@/services/documentService";
 import { useAuth } from "@/context/AuthContext";
@@ -11,6 +11,7 @@ import { DocumentStats } from "@/components/dashboard/DocumentStats";
 import { DocumentUpload } from "@/components/upload/DocumentUpload";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
+import { LandingPage } from "@/components/landing/LandingPage";
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -85,50 +86,56 @@ export default function DashboardPage() {
     }
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-[#0D0D0D]" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LandingPage />;
+  }
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-white text-[#0D0D0D]">
       <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
 
-      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-7">
-        {/* Welcome + Compact Upload Split */}
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-          {/* Left: Welcome Hero (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/70 px-3 py-1 text-[11px] font-medium text-indigo-700">
-                <Sparkles className="h-3 w-3" />
-                AI Research Workspace
-              </div>
+      <main className="mx-auto max-w-8xl px-4 sm:px-6 lg:px-10">
+        {/* Centered OpenAI-style Hero + Upload Surface */}
+        <section className="pt-14 pb-12 sm:pt-20 sm:pb-16 text-center">
+          <div className="mx-auto max-w-3xl">
+            <BlurText
+              text="What are you researching?"
+              className="justify-center text-4xl sm:text-5xl lg:text-[54px] font-medium tracking-[-0.035em] leading-[1.08] text-[#0D0D0D]"
+            />
 
-              <BlurText
-                text="Your knowledge, powered by AI."
-                className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900"
-              />
+            <p className="mx-auto mt-4 max-w-xl text-[15px] sm:text-[17px] leading-relaxed text-[#5D5D67]">
+              Upload any PDF, Word document, or text file to index it instantly and explore answers grounded in your sources.
+            </p>
 
-              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600">
-                Upload your documents, ask questions, and turn information into insights.
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={handleTriggerUpload}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 active:scale-[0.99]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0D0D0D] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2A2A2A]"
               >
-                <Upload className="h-3.5 w-3.5" />
-                Upload Document
+                Upload document
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
-
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <FileCheck className="h-3.5 w-3.5 text-slate-400" />
-                <span>PDF, DOCX &amp; TXT indexed for instant Q&amp;A</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => handleNavigate("documents")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E5] bg-white px-5 py-2.5 text-[13px] font-medium text-[#0D0D0D] transition-colors hover:bg-[#F7F7F8]"
+              >
+                Browse library
+              </button>
             </div>
           </div>
 
-          {/* Right: Compact Upload Card (5 cols ≈ 40% width) */}
-          <div className="lg:col-span-5">
+          {/* Centered Interactive Upload Console */}
+          <div className="mx-auto mt-10 max-w-2xl text-left">
             <DocumentUpload
               onUploadSuccess={handleUploadSuccess}
               fileInputRef={fileInputRef}
@@ -136,29 +143,33 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Compact Statistics Row */}
-        <DocumentStats documents={documents} />
+        {/* Minimalist Hairline Statistics Strip */}
+        <section className="border-y border-[#ECECEC] py-6">
+          <DocumentStats documents={documents} />
+        </section>
 
-        {/* Documents Loading / Error Feedback */}
-        {isLoadingDocuments && (
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-2xs">
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
-            <span>Loading your documents...</span>
-          </div>
-        )}
+        <div className="py-12 space-y-14">
+          {/* Documents Loading / Error Feedback */}
+          {isLoadingDocuments && (
+            <div className="flex items-center gap-2.5 rounded-2xl bg-[#F7F7F8] px-4 py-3 text-xs text-[#5D5D67]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#0D0D0D]" />
+              <span>Loading your research library...</span>
+            </div>
+          )}
 
-        {documentsError && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-            <span>{documentsError}</span>
-          </div>
-        )}
+          {documentsError && (
+            <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <span>{documentsError}</span>
+            </div>
+          )}
 
-        {/* My Documents Section */}
-        <DocumentGrid documents={documents} onTriggerUpload={handleTriggerUpload} />
+          {/* My Documents Section */}
+          <DocumentGrid documents={documents} onTriggerUpload={handleTriggerUpload} />
 
-        {/* Recent Activity (only rendered when real backend conversations exist) */}
-        <RecentActivity />
+          {/* Recent Activity (only rendered when real backend conversations exist) */}
+          <RecentActivity />
+        </div>
       </main>
     </div>
   );

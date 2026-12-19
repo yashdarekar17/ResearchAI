@@ -110,23 +110,14 @@ export function DocumentUpload({ onUploadSuccess, fileInputRef }: DocumentUpload
   };
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Quick Upload
-        </span>
-        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-          RAG Ready
-        </span>
-      </div>
-
+    <div className="flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-[#F7F7F8] p-4 sm:p-5">
       <AnimatePresence>
         {toastMessage && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-6 right-6 z-50 rounded-xl border border-emerald-200 bg-emerald-600 px-4 py-3 text-sm font-medium text-white shadow-lg"
+            className="fixed bottom-6 right-6 z-50 rounded-full bg-[#0D0D0D] px-4 py-2.5 text-xs font-medium text-white shadow-lg"
           >
             {toastMessage}
           </motion.div>

@@ -4,13 +4,13 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowUp,
   FileText,
   Loader2,
   LogIn,
   MessageSquare,
-  RefreshCw,
+  PanelLeft,
+  SquarePen,
 } from "lucide-react";
 import {
   askDocumentQuestion,
@@ -18,6 +18,7 @@ import {
   getConversationMessages,
 } from "@/services/documentService";
 import { useAuth } from "@/context/AuthContext";
+import { useWorkspace } from "@/components/workspace/WorkspaceShell";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 
 interface ChatMessage {
@@ -60,11 +61,17 @@ function WorkspaceContent() {
   const [conversationId, setConversationId] = useState<string | null>(
     initialConversationId
   );
+  const { sidebarOpen, setSidebarOpen, setMobileSidebarOpen, refreshRecentChats } =
+    useWorkspace();
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setConversationId(initialConversationId);
+    if (!initialConversationId) {
+      setMessages([]);
+      setError(null);
+    }
   }, [initialConversationId]);
 
   useEffect(() => {
@@ -141,6 +148,7 @@ function WorkspaceContent() {
 
       if (!conversationId) {
         setConversationId(activeConvId);
+        refreshRecentChats();
       }
 
       const answer = await askDocumentQuestion(
@@ -193,235 +201,210 @@ function WorkspaceContent() {
     textareaRef.current?.focus();
   };
 
-  const userInitial = user
-    ? (user.name || user.email || "U").charAt(0).toUpperCase()
-    : "U";
   const shortDocId = documentId ? documentId.slice(0, 8) : "—";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#18181B]">
-      {/* Top Contextual Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#E4E4E7]">
-        <div className="max-w-[1080px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
-          {/* Left: Back to Dashboard + Document Identity */}
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-[#52525B] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="text-[13px] font-medium">Dashboard</span>
-            </Link>
-
-            <span className="h-4 w-px bg-[#E4E4E7] shrink-0" aria-hidden="true" />
-
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-6 h-6 rounded bg-[#EEF2FF] text-[#3730A3] flex items-center justify-center shrink-0"
-                aria-hidden="true"
+    <>
+      {/* Top Contextual Header (max-w-8xl) */}
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#ECECEC]">
+        <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {!sidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open sidebar"
+                className="hidden md:inline-flex rounded-lg p-1.5 text-[#5D5D67] hover:bg-[#F7F7F8] hover:text-[#0D0D0D] transition-colors"
               >
-                <FileText className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-[14px] font-medium text-[#18181B] truncate">
-                Document Chat
-              </span>
-            </div>
-          </div>
+                <PanelLeft className="h-4 w-4" />
+              </button>
+            )}
 
-          {/* Right: Subtle Document ID & New Chat Action */}
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline font-mono text-[12px] text-[#6F6F78] tabular-nums">
-              ID: {shortDocId}
-            </span>
             <button
               type="button"
-              onClick={handleNewChat}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-white text-[#18181B] border border-[#E4E4E7] hover:bg-[#F4F4F5] hover:border-[#D4D4D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] transition-colors text-[13px] font-medium"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open sidebar"
+              className="md:hidden inline-flex rounded-lg p-1.5 text-[#5D5D67] hover:bg-[#F7F7F8] hover:text-[#0D0D0D] transition-colors"
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#52525B]" />
-              <span>New chat</span>
+              <PanelLeft className="h-4 w-4" />
             </button>
+
+            <span className="text-[14px] font-medium text-[#0D0D0D] truncate">
+              Document Chat
+            </span>
+            <span className="hidden sm:inline font-mono text-[11px] text-[#6E6E80] tabular-nums">
+              · {shortDocId}
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={handleNewChat}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#0D0D0D] border border-[#E5E5E5] hover:bg-[#F7F7F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0D] transition-colors text-[12px] font-medium"
+          >
+            <SquarePen className="h-3.5 w-3.5 text-[#5D5D67]" />
+            <span>New chat</span>
+          </button>
         </div>
       </header>
 
-      {/* Focused Single-Column Chat Workspace */}
-      <main className="flex-1 w-full max-w-[820px] mx-auto px-4 md:px-6 py-6 flex flex-col justify-between gap-4">
-        {!authLoading && !user ? (
-          <div className="my-auto rounded-md border border-[#E4E4E7] bg-white p-8 text-center">
-            <p className="text-[16px] font-semibold text-[#18181B]">Sign in required</p>
-            <p className="mt-1 text-[13px] text-[#6F6F78]">
-              Please sign in to create a conversation and ask questions about this document.
-            </p>
-            <Link
-              href="/login"
-              className="mt-5 inline-flex items-center gap-2 rounded bg-[#4F46E5] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#4338CA] transition-colors"
-            >
-              <LogIn className="h-4 w-4" />
-              Sign In
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="flex flex-col gap-4 flex-1">
-              {/* Document Context Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#E4E4E7]">
-                <div className="flex flex-col gap-1">
-                  <h1 className="text-[16px] leading-[24px] tracking-[-0.01em] font-semibold text-[#18181B]">
-                    Ask about this document
-                  </h1>
-                  <p className="text-[13px] leading-[18px] text-[#6F6F78]">
-                    Answers are grounded in your indexed document (ID: {shortDocId})
-                  </p>
-                </div>
-                <span className="self-start sm:self-auto px-2 py-1 rounded bg-[#F4F4F5] border border-[#E4E4E7] text-[12px] font-medium text-[#52525B]">
-                  RAG Workspace
-                </span>
-              </div>
-
-              {/* Empty State / Loading History */}
-              {isLoadingHistory ? (
-                <div className="flex-1 flex items-center justify-center py-12 text-[13px] text-[#6F6F78] gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" />
-                  Loading conversation history...
-                </div>
-              ) : messages.length === 0 ? (
-                <section
-                  aria-label="Suggested prompts"
-                  className="flex-1 flex flex-col items-center justify-center py-8 px-3 text-center"
-                >
-                  <div
-                    className="w-10 h-10 rounded-md bg-white border border-[#E4E4E7] text-[#52525B] flex items-center justify-center mb-4"
-                    aria-hidden="true"
+      {/* Scrollable Chat Body */}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-10 h-full flex flex-col justify-between">
+          {!authLoading && !user ? (
+            <div className="my-auto mx-auto max-w-md w-full rounded-3xl bg-[#F7F7F8] p-8 text-center">
+              <p className="text-[16px] font-medium text-[#0D0D0D]">Sign in required</p>
+              <p className="mt-1 text-[13px] text-[#5D5D67]">
+                Please sign in to create a conversation and ask questions about this document.
+              </p>
+              <Link
+                href="/login"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0D0D0D] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#2A2A2A] transition-colors"
+              >
+                <LogIn className="h-4 w-4" />
+                Sign in
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="flex-1 w-full max-w-4xl mx-auto py-6 flex flex-col gap-6">
+                {isLoadingHistory ? (
+                  <div className="flex-1 flex items-center justify-center py-12 text-[13px] text-[#5D5D67] gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#0D0D0D]" />
+                    Loading conversation history...
+                  </div>
+                ) : messages.length === 0 ? (
+                  <section
+                    aria-label="Suggested prompts"
+                    className="flex-1 flex flex-col items-center justify-center py-12 px-3 text-center"
                   >
-                    <MessageSquare className="h-5 w-5" />
-                  </div>
-                  <h2 className="text-[14px] font-medium text-[#18181B]">
-                    Start exploring this document
-                  </h2>
-                  <p className="text-[13px] text-[#6F6F78] mt-1 max-w-md">
-                    Ask a specific question, request a concise summary, or clarify a section from the file.
-                  </p>
+                    <div
+                      className="w-10 h-10 rounded-full bg-[#F7F7F8] text-[#0D0D0D] flex items-center justify-center mb-4"
+                      aria-hidden="true"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.025em] text-[#0D0D0D]">
+                      Where should we begin?
+                    </h1>
+                    <p className="text-[13px] text-[#5D5D67] mt-2 max-w-md">
+                      Ask a specific question, request a summary, or explore key concepts from document {shortDocId}.
+                    </p>
 
-                  {/* Practical Starter Prompts */}
-                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 w-full max-w-2xl text-left">
-                    {STARTER_PROMPTS.map((item) => (
-                      <button
-                        key={item.title}
-                        type="button"
-                        onClick={() => submitQuestion(item.prompt)}
-                        className="p-3 rounded-md bg-white border border-[#E4E4E7] hover:border-[#D4D4D8] hover:bg-[#F4F4F5] transition-colors flex flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
-                      >
-                        <span className="text-[13px] font-medium text-[#18181B]">
-                          {item.title}
-                        </span>
-                        <span className="text-[12px] leading-[17px] text-[#6F6F78]">
-                          {item.subtitle}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ) : (
-                /* Active Conversation Thread */
-                <section aria-label="Conversation" className="flex flex-col gap-4 py-2">
-                  {messages.map((msg) =>
-                    msg.role === "user" ? (
-                      <div key={msg.id} className="flex items-start gap-3">
-                        <span
-                          className="w-7 h-7 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[#52525B] flex items-center justify-center shrink-0 mt-1 text-[12px] font-medium"
-                          aria-hidden="true"
+                    {/* Starter Prompts */}
+                    <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-2xl text-left">
+                      {STARTER_PROMPTS.map((item) => (
+                        <button
+                          key={item.title}
+                          type="button"
+                          onClick={() => submitQuestion(item.prompt)}
+                          className="p-4 rounded-2xl bg-[#F7F7F8] hover:bg-[#EFEFEF] transition-colors flex flex-col gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0D]"
                         >
-                          {userInitial}
-                        </span>
-                        <div className="flex-1 bg-[#F4F4F5] rounded-md px-4 py-3 border border-[#E4E4E7]">
-                          <p className="text-[14px] leading-[20px] text-[#18181B] whitespace-pre-wrap">
-                            {msg.content}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div key={msg.id} className="flex items-start gap-3">
-                        <span
-                          className="w-7 h-7 rounded bg-[#EEF2FF] text-[#3730A3] flex items-center justify-center shrink-0 mt-1"
-                          aria-hidden="true"
-                        >
-                          <FileText className="h-4 w-4" />
-                        </span>
-                        <div className="flex-1 bg-white rounded-md px-4 py-3 border border-[#E4E4E7] flex flex-col gap-2">
-                          <MarkdownRenderer content={msg.content} />
-                          <div className="pt-2 border-t border-[#E4E4E7] flex items-center justify-between text-[#6F6F78]">
-                            <span className="text-[12px] font-medium">
-                              Source: Document {shortDocId}
-                            </span>
+                          <span className="text-[13px] font-medium text-[#0D0D0D]">
+                            {item.title}
+                          </span>
+                          <span className="text-[12px] leading-[17px] text-[#5D5D67]">
+                            {item.subtitle}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ) : (
+                  <section aria-label="Conversation" className="flex flex-col gap-6 py-2">
+                    {messages.map((msg) =>
+                      msg.role === "user" ? (
+                        <div key={msg.id} className="flex justify-end">
+                          <div className="max-w-[85%] bg-[#F4F4F4] rounded-3xl px-5 py-3">
+                            <p className="text-[14px] leading-[22px] text-[#0D0D0D] whitespace-pre-wrap">
+                              {msg.content}
+                            </p>
                           </div>
                         </div>
+                      ) : (
+                        <div key={msg.id} className="flex items-start gap-3.5">
+                          <span
+                            className="w-7 h-7 rounded-full border border-[#E5E5E5] bg-white text-[#0D0D0D] flex items-center justify-center shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          >
+                            <FileText className="h-3.5 w-3.5" />
+                          </span>
+                          <div className="flex-1 min-w-0 flex flex-col gap-2 pt-0.5">
+                            <MarkdownRenderer content={msg.content} />
+                            <div className="pt-2 flex items-center text-[#6E6E80]">
+                              <span className="text-[11px] font-mono">
+                                Grounded in {shortDocId}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                    {isLoading && (
+                      <div className="flex items-start gap-3.5">
+                        <span
+                          className="w-7 h-7 rounded-full border border-[#E5E5E5] bg-white text-[#0D0D0D] flex items-center justify-center shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                        </span>
+                        <div className="inline-flex items-center gap-2 py-1 text-[13px] text-[#5D5D67]">
+                          <Loader2 className="h-4 w-4 animate-spin text-[#0D0D0D]" />
+                          Thinking...
+                        </div>
                       </div>
-                    )
-                  )}
+                    )}
+                  </section>
+                )}
 
-                  {isLoading && (
-                    <div className="flex items-start gap-3">
-                      <span
-                        className="w-7 h-7 rounded bg-[#EEF2FF] text-[#3730A3] flex items-center justify-center shrink-0 mt-1"
-                        aria-hidden="true"
-                      >
-                        <FileText className="h-4 w-4" />
-                      </span>
-                      <div className="flex-1 bg-white rounded-md px-4 py-3 border border-[#E4E4E7] inline-flex items-center gap-2 text-[13px] text-[#52525B]">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" />
-                        Thinking...
-                      </div>
-                    </div>
-                  )}
-                </section>
-              )}
+                {error && (
+                  <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] text-[#DC2626]">
+                    {error}
+                  </div>
+                )}
 
-              {error && (
-                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-[#DC2626]">
-                  {error}
-                </div>
-              )}
+                <div ref={bottomRef} />
+              </div>
 
-              <div ref={bottomRef} />
-            </div>
-
-            {/* Bottom Composer */}
-            <form onSubmit={handleSend} className="sticky bottom-0 pt-2 bg-[#FAFAFA]">
-              <div className="bg-white border border-[#E4E4E7] rounded-md p-2 focus-within:border-[#4F46E5] focus-within:ring-1 focus-within:ring-[#4F46E5] transition-colors">
-                <label htmlFor="chat-input" className="sr-only">
-                  Ask a question about this document
-                </label>
-                <textarea
-                  ref={textareaRef}
-                  id="chat-input"
-                  rows={2}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Ask a question or request an explanation..."
-                  disabled={isLoading}
-                  className="w-full resize-none border-0 bg-transparent px-2 py-1 text-[#18181B] placeholder:text-[#6F6F78] text-[14px] leading-[20px] focus:ring-0 focus:outline-none disabled:opacity-60"
-                />
-                <div className="flex items-center justify-between gap-3 pt-1.5 px-2 border-t border-[#E4E4E7]">
-                  <span className="text-[12px] font-medium text-[#6F6F78]">
-                    Press Enter to send · Shift + Enter for new line
-                  </span>
+              {/* Sticky Bottom Composer */}
+              <form
+                onSubmit={handleSend}
+                className="sticky bottom-0 w-full max-w-4xl mx-auto pb-4 pt-2 bg-white"
+              >
+                <div className="bg-[#F4F4F4] rounded-3xl px-4 py-2.5 flex items-end gap-2 focus-within:ring-1 focus-within:ring-[#D9D9E3] transition-shadow">
+                  <label htmlFor="chat-input" className="sr-only">
+                    Ask a question about this document
+                  </label>
+                  <textarea
+                    ref={textareaRef}
+                    id="chat-input"
+                    rows={1}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Ask anything about this document..."
+                    disabled={isLoading}
+                    className="flex-1 resize-none border-0 bg-transparent py-1.5 text-[#0D0D0D] placeholder:text-[#6E6E80] text-[14px] leading-[22px] focus:ring-0 focus:outline-none disabled:opacity-60 max-h-40"
+                  />
                   <button
                     type="submit"
                     disabled={isLoading || !input.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-[#4F46E5] text-white hover:bg-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-medium"
+                    aria-label="Send message"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0D0D0D] text-white hover:bg-[#2A2A2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0D] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
-                    <span>Ask</span>
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
-            </form>
-          </>
-        )}
+                <p className="mt-2 text-center text-[11px] text-[#6E6E80]">
+                  Answers are generated from your uploaded document. Press Enter to send.
+                </p>
+              </form>
+            </>
+          )}
+        </div>
       </main>
-    </div>
+    </>
   );
 }
 

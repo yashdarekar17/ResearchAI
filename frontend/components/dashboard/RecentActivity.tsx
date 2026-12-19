@@ -49,28 +49,28 @@ export function RecentActivity() {
   return (
     <section id="recent-activity" className="space-y-3">
       <div className="flex items-center gap-2">
-        <Clock className="h-4 w-4 text-slate-400" />
-        <h2 className="text-base font-semibold tracking-tight text-slate-900">
+        <Clock className="h-4 w-4 text-[#6E6E80]" />
+        <h2 className="text-xl font-medium tracking-[-0.02em] text-[#0D0D0D]">
           Recent Conversations
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {conversations.map((conv) => (
           <Link
             key={conv.id}
             href={`/workspace/${conv.document_id}?conversationId=${conv.id}`}
-            className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs transition-all hover:border-indigo-200 hover:shadow-xs"
+            className="group flex items-center justify-between gap-3 rounded-2xl bg-[#F7F7F8] px-4 py-4 transition-colors hover:bg-[#EFEFEF]"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0D0D0D]">
                 <MessageSquare className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-slate-900">
+                <p className="truncate text-xs font-medium text-[#0D0D0D]">
                   {conv.title}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-[#6E6E80]">
                   {new Date(conv.updated_at).toLocaleDateString(undefined, {
                     month: "short",
                     day: "numeric",
@@ -80,7 +80,7 @@ export function RecentActivity() {
                 </p>
               </div>
             </div>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-indigo-600" />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#6E6E80] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0D0D0D]" />
           </Link>
         ))}
       </div>
