@@ -17,7 +17,7 @@ const chatRoutes = require('./routes/chatRoutes');
 const authroutes = require('./routes/authRoutes')
 
 const allowedOrigin =[
-  'http://localhost:3000 ' ,
+  'http://localhost:3000' ,
   'https://research-ai-wine.vercel.app'
 ]
 app.use(cors({ 
@@ -73,42 +73,86 @@ async function extractText(filePath, fileName) {
 
 }
 
+
 app.post('/upload', upload.single("document"), async (req, res) => {
   try {
-    console.log(req.file);
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Please upload a document"
+      });
+    }
+
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({
+        message: "userId is required"
+      });
+    }
+
     const filePath = req.file.path;
     const fileName = req.file.originalname;
+    const fileType = path.extname(fileName).toLowerCase();
+
     const text = await extractText(filePath, fileName);
 
-    const chunks = text.split("\n\n").filter((chunk) => chunk.trim() != '');
+    const chunks = text
+      .split("\n\n")
+      .filter(chunk => chunk.trim() !== "");
+
+    if (chunks.length === 0) {
+      return res.status(400).json({
+        message: "No text found in document"
+      });
+    }
 
     const chunkembedding = [];
+
     for (const chunk of chunks) {
-      const embedding = await createEmbeddings(chunks[0]);
+      const embedding = await createEmbeddings(chunk);
+
       chunkembedding.push({
         text: chunk,
         embedding
-      })
+      });
     }
 
     const documentId = crypto.randomUUID();
-    const storageResult = await storeChunkEmbeddings(chunkembedding, {
-      documentId,
-      fileName: req.file.originalname || req.file.filename,
-    });
 
-    res.json({
+    const storageResult = await storeChunkEmbeddings(
+      chunkembedding,
+      {
+        documentId,
+        fileName
+      }
+    );
+
+    // Save document metadata in PostgreSQL
+    await pool.query(
+      `INSERT INTO documents
+       (document_id, user_id, file_name, file_type)
+       VALUES ($1, $2, $3, $4)`,
+      [documentId, userId, fileName, fileType]
+    );
+
+    return res.status(201).json({
       message: "Document uploaded successfully",
       documentId,
       fileName,
+      fileType,
       totalChunks: chunks.length,
       insertedCount: storageResult.insertedCount
     });
+
   } catch (err) {
-    console.log("PDF ERROR:", err);
-    res.status(500).json({ message: err });
+    console.error("UPLOAD ERROR:", err);
+
+    return res.status(500).json({
+      message: err.message || "Document upload failed"
+    });
   }
-})
+});
+
 
 app.post('/ask', async (req, res) => {
   try {

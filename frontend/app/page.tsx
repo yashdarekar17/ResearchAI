@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Upload, Sparkles, FileCheck } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Upload, Sparkles, FileCheck, Loader2, AlertCircle } from "lucide-react";
 import { DocumentRecord } from "@/types/document";
+import { getUserDocuments } from "@/services/documentService";
+import { useAuth } from "@/context/AuthContext";
 import { BlurText } from "@/components/ui/BlurText";
 import { Navbar, NavSection } from "@/components/dashboard/Navbar";
 import { DocumentStats } from "@/components/dashboard/DocumentStats";
@@ -11,9 +13,53 @@ import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
 
 export default function DashboardPage() {
+  const { user, isLoading: authLoading } = useAuth();
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
+  const [isLoadingDocuments, setIsLoadingDocuments] = useState(false);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<NavSection>("dashboard");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (!user?.id) {
+      setDocuments([]);
+      setDocumentsError(null);
+      setIsLoadingDocuments(false);
+      return;
+    }
+
+    const numericUserId = Number(user.id);
+    if (!Number.isInteger(numericUserId) || numericUserId <= 0) return;
+
+    let cancelled = false;
+    setIsLoadingDocuments(true);
+    setDocumentsError(null);
+
+    getUserDocuments(numericUserId)
+      .then((fetchedDocs) => {
+        if (!cancelled) {
+          setDocuments(fetchedDocs);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setDocumentsError(
+            err instanceof Error ? err.message : "Failed to load your documents."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoadingDocuments(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id]);
 
   const handleUploadSuccess = (doc: DocumentRecord) => {
     setDocuments((prev) => [doc, ...prev]);
@@ -92,6 +138,21 @@ export default function DashboardPage() {
 
         {/* Compact Statistics Row */}
         <DocumentStats documents={documents} />
+
+        {/* Documents Loading / Error Feedback */}
+        {isLoadingDocuments && (
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-2xs">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            <span>Loading your documents...</span>
+          </div>
+        )}
+
+        {documentsError && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>{documentsError}</span>
+          </div>
+        )}
 
         {/* My Documents Section */}
         <DocumentGrid documents={documents} onTriggerUpload={handleTriggerUpload} />

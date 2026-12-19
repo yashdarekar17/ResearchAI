@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosProgressEvent } from "axios";
-import { SupportedExtension, UploadResponse, ValidationResult } from "@/types/document";
+import { DocumentRecord, SupportedExtension, UploadResponse, ValidationResult } from "@/types/document";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -69,10 +69,14 @@ export function validateDocumentFile(file: File): ValidationResult {
 
 export async function uploadDocument(
   file: File,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  userId?: number
 ): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append("document", file);
+  if (userId !== undefined) {
+    formData.append("userId", String(userId));
+  }
 
   try {
     const response = await axios.post<UploadResponse>(`${API_BASE_URL}/upload`, formData, {
@@ -109,6 +113,30 @@ export async function uploadDocument(
     }
 
     throw new Error("An unexpected error occurred while uploading.");
+  }
+}
+
+export async function getUserDocuments(
+  userId: number
+): Promise<DocumentRecord[]> {
+  try {
+    const response = await axios.get<{ documents: DocumentRecord[] }>(
+      `${API_BASE_URL}/documents/${userId}`
+    );
+    return response.data.documents || [];
+  } catch (err) {
+    if (axios.isAxiosError(err)) {
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      if (!axiosErr.response) {
+        throw new Error(
+          "Unable to reach the server to load your documents."
+        );
+      }
+      throw new Error(
+        axiosErr.response.data?.message || "Failed to load your documents."
+      );
+    }
+    throw new Error("An unexpected error occurred while loading documents.");
   }
 }
 

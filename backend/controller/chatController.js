@@ -119,9 +119,39 @@ const deleteConversation = async (req, res) => {
     }
 };
 
+const getUserDocuments = async (req, res) =>{
+ try {
+    const { userId } = req.params;
+
+    const result = await pool.query(
+      `SELECT
+         document_id AS "documentId",
+         file_name AS "fileName",
+         file_type AS "fileType",
+         uploaded_at AS "uploadedAt"
+       FROM documents
+       WHERE user_id = $1
+       ORDER BY uploaded_at DESC`,
+      [userId]
+    );
+
+    return res.status(200).json({
+      documents: result.rows
+    });
+
+  } catch (err) {
+    console.error("GET DOCUMENTS ERROR:", err);
+
+    return res.status(500).json({
+      message: "Failed to retrieve documents"
+    });
+  }
+} 
+
 module.exports = {
     createConversation,
     getUserConversations,
     getConversationMessages,
     deleteConversation,
+    getUserDocuments
 };

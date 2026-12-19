@@ -9,6 +9,7 @@ import {
   uploadDocument,
   validateDocumentFile,
 } from "@/services/documentService";
+import { useAuth } from "@/context/AuthContext";
 import { UploadDropzone } from "./UploadDropzone";
 import { SelectedFileCard } from "./SelectedFileCard";
 import { UploadProgress } from "./UploadProgress";
@@ -20,6 +21,7 @@ interface DocumentUploadProps {
 }
 
 export function DocumentUpload({ onUploadSuccess, fileInputRef }: DocumentUploadProps) {
+  const { user } = useAuth();
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedExtension, setSelectedExtension] = useState<SupportedExtension>(".pdf");
@@ -62,9 +64,13 @@ export function DocumentUpload({ onUploadSuccess, fileInputRef }: DocumentUpload
     setProgress(null);
 
     try {
-      const result = await uploadDocument(selectedFile, (pct) => {
-        setProgress(pct);
-      });
+      const result = await uploadDocument(
+        selectedFile,
+        (pct) => {
+          setProgress(pct);
+        },
+        user?.id ? Number(user.id) : undefined
+      );
 
       const ext = (getFileExtension(result.fileName || selectedFile.name) ||
         selectedExtension) as SupportedExtension;
