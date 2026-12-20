@@ -323,12 +323,12 @@ function WorkspaceContent() {
                         </div>
                       ) : (
                         <div key={msg.id} className="flex items-start gap-3.5">
-                          <span
+                          {/* <span
                             className="w-7 h-7 rounded-full border border-[#E5E5E5] bg-white text-[#0D0D0D] flex items-center justify-center shrink-0 mt-0.5"
                             aria-hidden="true"
                           >
                             <FileText className="h-3.5 w-3.5" />
-                          </span>
+                          </span> */}
                           <div className="flex-1 min-w-0 flex flex-col gap-2 pt-0.5">
                             <MarkdownRenderer content={msg.content} />
                             <div className="pt-2 flex items-center text-[#6E6E80]">

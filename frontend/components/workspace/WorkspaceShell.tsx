@@ -96,8 +96,8 @@ function WorkspaceShellInner({ children }: { children: React.ReactNode }) {
 
   const filteredChats = chatSearch.trim()
     ? recentChats.filter((c) =>
-        c.title.toLowerCase().includes(chatSearch.trim().toLowerCase())
-      )
+      c.title.toLowerCase().includes(chatSearch.trim().toLowerCase())
+    )
     : recentChats;
 
   const sidebarContent = (
@@ -189,11 +189,10 @@ function WorkspaceShellInner({ children }: { children: React.ReactNode }) {
                   key={conv.id}
                   href={`/workspace/${conv.document_id}?conversationId=${conv.id}`}
                   onClick={() => setMobileSidebarOpen(false)}
-                  className={`block truncate rounded-xl px-2.5 py-2 text-[13px] transition-colors ${
-                    isActive
-                      ? "bg-[#EAEAEA] font-medium text-[#0D0D0D]"
-                      : "text-[#3F3F46] hover:bg-[#EFEFEF]"
-                  }`}
+                  className={`block truncate rounded-xl px-2.5 py-2 text-[13px] transition-colors ${isActive
+                    ? "bg-[#EAEAEA] font-medium text-[#0D0D0D]"
+                    : "text-[#3F3F46] hover:bg-[#EFEFEF]"
+                    }`}
                   title={conv.title}
                 >
                   {conv.title}
